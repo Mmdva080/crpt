@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>کریپتو بتل</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2433;
+    --accent: #00e5c3;
+    --accent2: #7c3aed;
+    --up: #00c896;
+    --down: #f5365c;
+    --gold: #f6c90e;
+    --text: #e8ecf4;
+    --muted: #5a6480;
+    --radius: 14px;
+    --font: 'Vazirmatn', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+    direction: rtl;
+  }
+
+  .page { display: none; min-height: 100vh; padding-bottom: 80px; }
+  .page.active { display: block; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    background: rgba(10,11,15,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-logo { display: flex; align-items: center; gap: 10px; }
+  .topbar-logo svg { width: 28px; height: 28px; }
+  .topbar-title { font-size: 18px; font-weight: 800; }
+  .topbar-title span { color: var(--accent); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .score-badge {
+    background: linear-gradient(135deg, var(--accent2), #5b21b6);
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 13px; font-weight: 700;
+  }
+  .score-badge span { color: var(--gold); }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(17,19,24,0.97);
+    backdrop-filter: blur(24px);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 4px; padding: 6px 0; cursor: pointer;
+    color: var(--muted); transition: color 0.2s;
+    border: none; background: none; font-family: var(--font);
+    position: relative;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-label { font-size: 10px; font-weight: 600; }
+  .nav-indicator {
+    position: absolute; top: 0; width: 24px; height: 2px;
+    background: var(--accent); border-radius: 0 0 4px 4px;
+    transition: opacity 0.2s; opacity: 0;
+  }
+  .nav-item.active .nav-indicator { opacity: 1; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 0 16px 12px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: 10px;
+    font-family: var(--font); font-size: 14px; font-weight: 700;
+    cursor: pointer; border: none; transition: all 0.15s; width: 100%;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #00b8a0); color: #000; }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+  .btn-danger { background: linear-gradient(135deg, #f5365c, #c0392b); color: #fff; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+
+  .hero { padding: 32px 20px 24px; text-align: center; }
+  .hero-visual {
+    width: 88px; height: 88px; margin: 0 auto 20px;
+    background: linear-gradient(135deg, rgba(0,229,195,0.15), rgba(124,58,237,0.15));
+    border: 1px solid rgba(0,229,195,0.2);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-visual svg { width: 48px; height: 48px; }
+  .hero-title { font-size: 28px; font-weight: 800; line-height: 1.3; margin-bottom: 8px; }
+  .hero-title .glow { color: var(--accent); }
+  .hero-sub { font-size: 14px; color: var(--muted); line-height: 1.8; margin-bottom: 28px; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    padding: 0 16px; margin-bottom: 20px;
+  }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 10px; text-align: center;
+  }
+  .stat-value { font-size: 20px; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+  .section-title {
+    font-size: 16px; font-weight: 800; margin: 20px 20px 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title svg { width: 16px; height: 16px; color: var(--accent); }
+
+  .room-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; margin: 0 16px 10px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .room-card:active { border-color: var(--accent); }
+  .room-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(0,229,195,0.1), rgba(124,58,237,0.1));
+    border: 1px solid rgba(0,229,195,0.15); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .room-icon svg { width: 22px; height: 22px; color: var(--accent); }
+  .room-info { flex: 1; min-width: 0; }
+  .room-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .room-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .room-status { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .status-waiting { background: rgba(0,229,195,0.1); color: var(--accent); }
+  .status-playing { background: rgba(245,54,92,0.1); color: var(--down); }
+  .status-finished { background: rgba(90,100,128,0.1); color: var(--muted); }
+
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    display: none; align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+    width: 100%; animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+  .input-group { margin-bottom: 16px; }
+  .input-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; display: block; }
+  .input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; color: var(--text); font-family: var(--font); font-size: 14px;
+    outline: none; transition: border-color 0.2s; direction: rtl; text-align: right;
+  }
+  .input:focus { border-color: var(--accent); }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .game-header {
+    background: linear-gradient(135deg, rgba(0,229,195,0.05), rgba(124,58,237,0.05));
+    border-bottom: 1px solid var(--border); padding: 16px 20px;
+  }
+  .game-round { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .game-coin { font-size: 32px; font-weight: 800; margin: 4px 0; }
+  .game-price { font-size: 16px; color: var(--muted); }
+  .price-value { color: var(--text); font-weight: 700; }
+
+  .countdown-ring { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+  .countdown-ring svg { transform: rotate(-90deg); }
+  .countdown-ring .bg { stroke: var(--border); fill: none; stroke-width: 4; }
+  .countdown-ring .progress { fill: none; stroke-width: 4; stroke-linecap: round; stroke: var(--accent); transition: stroke-dashoffset 1s linear; }
+  .countdown-num {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: var(--accent);
+  }
+
+  .guess-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 16px; }
+  .btn-up {
+    background: linear-gradient(135deg, rgba(0,200,150,0.15), rgba(0,200,150,0.05));
+    border: 1px solid rgba(0,200,150,0.3); color: var(--up); font-size: 16px; font-weight: 800;
+    padding: 20px 12px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: all 0.15s; font-family: var(--font);
+  }
+  .btn-down {
+    background: linear-gradient(135deg, rgba(245,54,92,0.15), rgba(245,54,92,0.05));
+    border: 1px solid rgba(245,54,92,0.3); color: var(--down); font-size: 16px; font-weight: 800;
+    padding: 20px 12px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: all 0.15s; font-family: var(--font);
+  }
+  .btn-up:active { transform: scale(0.96); background: rgba(0,200,150,0.2); }
+  .btn-down:active { transform: scale(0.96); background: rgba(245,54,92,0.2); }
+  .btn-up.selected, .btn-down.selected { filter: brightness(1.3); }
+  .guess-icon { width: 36px; height: 36px; }
+
+  .result-banner {
+    margin: 0 16px 12px; border-radius: 12px; padding: 16px; text-align: center; display: none;
+  }
+  .result-banner.correct { background: rgba(0,200,150,0.1); border: 1px solid rgba(0,200,150,0.2); display: block; }
+  .result-banner.wrong { background: rgba(245,54,92,0.1); border: 1px solid rgba(245,54,92,0.2); display: block; }
+  .result-banner .result-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .result-banner .result-sub { font-size: 13px; color: var(--muted); }
+
+  .player-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .player-row:last-child { border-bottom: none; }
+  .player-rank {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; background: var(--surface2); color: var(--muted); flex-shrink: 0;
+  }
+  .rank-1 { background: linear-gradient(135deg, #f6c90e, #e6a800); color: #000; }
+  .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #000; }
+  .rank-3 { background: linear-gradient(135deg, #cd7f32, #a0522d); color: #fff; }
+  .player-avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff;
+  }
+  .player-name { flex: 1; font-size: 14px; font-weight: 600; }
+  .player-score { font-size: 14px; font-weight: 800; color: var(--accent); }
+
+  .lb-header {
+    background: linear-gradient(135deg, rgba(0,229,195,0.08), rgba(124,58,237,0.08));
+    border-bottom: 1px solid var(--border); padding: 24px 20px 20px;
+  }
+  .lb-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .lb-sub { font-size: 13px; color: var(--muted); }
+  .lb-prize {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(246,201,14,0.08); border: 1px solid rgba(246,201,14,0.2);
+    border-radius: 10px; padding: 10px 14px; margin-top: 12px;
+  }
+  .lb-prize svg { width: 18px; height: 18px; color: var(--gold); flex-shrink: 0; }
+  .lb-prize-text { font-size: 13px; color: var(--gold); font-weight: 600; }
+
+  .profile-hero {
+    padding: 28px 20px 20px;
+    background: linear-gradient(180deg, rgba(124,58,237,0.08), transparent);
+    border-bottom: 1px solid var(--border); text-align: center;
+  }
+  .profile-avatar-large {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 800; color: #fff;
+    margin: 0 auto 14px; border: 3px solid rgba(0,229,195,0.2);
+  }
+  .profile-name { font-size: 22px; font-weight: 800; }
+  .profile-username { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .profile-id-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 20px; margin-top: 10px;
+    font-size: 12px; color: var(--muted);
+  }
+  .profile-id-badge svg { width: 12px; height: 12px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); }
+  .stat-cell { background: var(--surface); padding: 16px; text-align: center; }
+  .stat-cell-value { font-size: 22px; font-weight: 800; color: var(--accent); }
+  .stat-cell-label { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+  .admin-stat-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px 16px; }
+  .admin-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .admin-stat-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .admin-stat-value { font-size: 26px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+
+  .user-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .user-row-avatar {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; color: #fff;
+  }
+  .user-row-info { flex: 1; min-width: 0; }
+  .user-row-name { font-size: 14px; font-weight: 700; }
+  .user-row-id { font-size: 11px; color: var(--muted); }
+  .user-row-score { font-size: 14px; font-weight: 800; color: var(--accent); }
+
+  .loading {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 200px; color: var(--muted); font-size: 14px;
+    flex-direction: column; gap: 12px;
+  }
+  .spinner {
+    width: 28px; height: 28px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+  .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.3; }
+
+  .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .tag-accent { background: rgba(0,229,195,0.1); color: var(--accent); }
+
+  .toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: 600;
+    z-index: 1000; white-space: nowrap; animation: toastIn 0.2s ease; pointer-events: none;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  .waiting-room { text-align: center; padding: 32px 20px; }
+  .waiting-room h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .waiting-room p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .waiting-players { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px; }
+  .waiting-player {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 12px 10px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; min-width: 68px;
+  }
+  .waiting-player-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff;
+  }
+  .waiting-player-name { font-size: 11px; color: var(--muted); text-align: center; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .price-change { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .price-change.up { background: rgba(0,200,150,0.1); color: var(--up); }
+  .price-change.down { background: rgba(245,54,92,0.1); color: var(--down); }
+
+  .guessed-label { text-align: center; padding: 12px; font-size: 14px; color: var(--muted); font-weight: 600; }
+
+  .gameover-overlay {
+    position: fixed; inset: 0; z-index: 400;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+  }
+  .gameover-overlay.show { display: flex; }
+  .gameover-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px 24px; width: 100%; max-width: 360px; text-align: center;
+  }
+  .gameover-trophy {
+    width: 64px; height: 64px; margin: 0 auto 16px;
+    background: linear-gradient(135deg, rgba(246,201,14,0.2), rgba(246,201,14,0.05));
+    border: 1px solid rgba(246,201,14,0.2); border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gameover-trophy svg { width: 36px; height: 36px; color: var(--gold); }
+  .gameover-title { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+  .gameover-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+  .winner-row {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(246,201,14,0.05); border: 1px solid rgba(246,201,14,0.1);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; text-align: right;
+  }
+  .winner-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #e6a800);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #000; flex-shrink: 0;
+  }
+  .winner-name { font-size: 16px; font-weight: 800; color: var(--gold); }
+  .winner-score { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* صفحه جوین اجباری */
+  .join-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    background: var(--bg);
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px;
+    text-align: center;
+  }
+  .join-overlay.show { display: flex; }
+  .join-icon {
+    width: 84px; height: 84px; margin: 0 auto 24px;
+    background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(0,229,195,0.1));
+    border: 1px solid rgba(124,58,237,0.25);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .join-icon svg { width: 44px; height: 44px; color: var(--accent2); }
+  .join-title { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+  .join-sub { font-size: 14px; color: var(--muted); line-height: 1.8; margin-bottom: 28px; max-width: 320px; }
+  .join-actions { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* تنظیمات کانال در ادمین */
+  .channel-setting-row { display: flex; gap: 8px; }
+  .channel-setting-row .input { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- صفحه جوین اجباری -->
+<div class="join-overlay" id="joinOverlay">
+  <div class="join-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  </div>
+  <div class="join-title">عضویت در کانال الزامی است</div>
+  <div class="join-sub" id="joinSub">برای استفاده از بازی، ابتدا باید در کانال ما عضو شوید. بعد از عضویت روی دکمه «بررسی عضویت» بزنید.</div>
+  <div class="join-actions">
+    <button class="btn btn-primary" id="joinChannelBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      عضویت در کانال
+    </button>
+    <button class="btn btn-secondary" onclick="recheckMembership()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+      بررسی عضویت
+    </button>
+  </div>
+</div>
+
+<!-- نوار بالا -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 28 28" fill="none">
+      <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="#00e5c3" stroke-width="1.5" fill="rgba(0,229,195,0.08)"/>
+      <path d="M14 8L20 11V17L14 20L8 17V11L14 8Z" fill="#00e5c3" opacity="0.6"/>
+      <circle cx="14" cy="14" r="3" fill="#00e5c3"/>
+    </svg>
+    <span class="topbar-title">کریپتو<span>بتل</span></span>
+  </div>
+  <div class="topbar-right">
+    <div class="score-badge"><span id="topScoreVal">0</span> امتیاز</div>
+  </div>
+</div>
+
+<!-- صفحه خانه -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-visual">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M12 36L24 12L36 36" stroke="#00e5c3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 28H33" stroke="#00e5c3" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="24" cy="10" r="2" fill="#7c3aed"/>
+        <circle cx="12" cy="37" r="2" fill="#7c3aed"/>
+        <circle cx="36" cy="37" r="2" fill="#7c3aed"/>
+      </svg>
+    </div>
+    <h1 class="hero-title">بازار رو پیش‌بینی کن.<br><span class="glow">برنده شو!</span></h1>
+    <p class="hero-sub">جهت حرکت قیمت رمزارز رو حدس بزن، امتیاز جمع کن و با بقیه رقابت کن.</p>
+    <button class="btn btn-primary" onclick="showPage('games'); loadGames()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 19,12 5,21"/></svg>
+      بازی کن
+    </button>
+  </div>
+
+  <div class="stats-row" id="homeStats">
+    <div class="stat-box">
+      <div class="stat-value" id="statUsers">—</div>
+      <div class="stat-label">بازیکن</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="statGames">—</div>
+      <div class="stat-label">بازی فعال</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">50</div>
+      <div class="stat-label">جایزه استار</div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+    چطور بازی می‌کنیم؟
+  </div>
+  <div class="card">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(0,229,195,0.1);border:1px solid rgba(0,229,195,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5c3" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:2px">وارد بازی شو</div>
+          <div style="font-size:13px;color:var(--muted)">به یک بازی با حداکثر ۱۰ بازیکن بپیوند و آماده رقابت شو</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(0,229,195,0.1);border:1px solid rgba(0,229,195,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5c3" stroke-width="2" stroke-linecap="round"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:2px">بازار رو حدس بزن</div>
+          <div style="font-size:13px;color:var(--muted)">هر راند: حدس بزن قیمت در ۱۰ ثانیه بالا میره یا پایین میاد</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(246,201,14,0.1);border:1px solid rgba(246,201,14,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f6c90e" stroke-width="2" stroke-linecap="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:2px">۵۰ استار جایزه بگیر</div>
+          <div style="font-size:13px;color:var(--muted)">نفر اول لیدربورد ۵۰ تا تلگرام استار می‌بره!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- صفحه بازی‌ها -->
+<div class="page" id="page-games">
+  <div style="padding:20px 16px 12px;display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <div style="font-size:20px;font-weight:800;">بازی‌ها</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px">بپیوند یا بازی جدید بساز</div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openCreateGame()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      بازی جدید
+    </button>
+  </div>
+  <div id="gamesList">
+    <div class="loading"><div class="spinner"></div><span>در حال بارگذاری...</span></div>
+  </div>
+</div>
+
+<!-- صفحه لیدربورد -->
+<div class="page" id="page-leaderboard">
+  <div class="lb-header">
+    <div class="lb-title">جدول امتیازات</div>
+    <div class="lb-sub">برترین پیش‌بین‌های بازار</div>
+    <div class="lb-prize">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      <span class="lb-prize-text">جایزه: ۵۰ تلگرام استار برای نفر اول</span>
+    </div>
+  </div>
+  <div id="leaderboardList">
+    <div class="loading"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- صفحه پروفایل -->
+<div class="page" id="page-profile">
+  <div id="profileContent">
+    <div class="loading"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- صفحه ادمین -->
+<div class="page" id="page-admin">
+  <div style="padding:20px 0 12px">
+    <div style="padding:0 20px">
+      <div style="font-size:20px;font-weight:800;">پنل مدیریت</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px">مدیریت بازی و بازیکنان</div>
+    </div>
+  </div>
+  <div class="admin-stat-row" id="adminStats">
+    <div class="loading"><div class="spinner"></div></div>
+  </div>
+
+  <div class="section-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    عضویت اجباری کانال
+  </div>
+  <div class="card">
+    <div class="input-group">
+      <label class="input-label">آی‌دی یا یوزرنیم کانال (مثلاً @channel)</label>
+      <div class="channel-setting-row">
+        <input class="input" type="text" id="channelInput" placeholder="@your_channel یا خالی برای غیرفعال">
+        <button class="btn btn-primary btn-sm" onclick="saveChannel()">ذخیره</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8">
+      توجه: ربات باید ادمین کانال باشد تا بتواند عضویت کاربران را بررسی کند. برای غیرفعال کردن جوین اجباری، فیلد را خالی بگذارید و ذخیره کنید.
+    </div>
+  </div>
+
+  <div class="section-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    همه بازیکنان
+  </div>
+  <div id="adminUsersList"></div>
+</div>
+
+<!-- صفحه بازی فعال -->
+<div class="page" id="page-game">
+  <div id="gameContent">
+    <div class="loading"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- منوی پایین -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('home')" id="nav-home">
+    <div class="nav-indicator"></div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    <span class="nav-label">خانه</span>
+  </button>
+  <button class="nav-item" onclick="showPage('games'); loadGames()" id="nav-games">
+    <div class="nav-indicator"></div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span class="nav-label">بازی‌ها</span>
+  </button>
+  <button class="nav-item" onclick="showPage('leaderboard'); loadLeaderboard()" id="nav-leaderboard">
+    <div class="nav-indicator"></div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span class="nav-label">رتبه‌بندی</span>
+  </button>
+  <button class="nav-item" onclick="showPage('profile'); loadProfile()" id="nav-profile">
+    <div class="nav-indicator"></div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span class="nav-label">پروفایل</span>
+  </button>
+  <button class="nav-item" onclick="showPage('admin'); loadAdmin()" id="nav-admin" style="display:none">
+    <div class="nav-indicator"></div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span class="nav-label">ادمین</span>
+  </button>
+</nav>
+
+<!-- مدال ساخت بازی -->
+<div class="modal-overlay" id="createGameModal" onclick="if(event.target===this)closeCreateGame()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">ساخت بازی جدید</div>
+    <div class="input-group">
+      <label class="input-label">نام بازی</label>
+      <input class="input" type="text" id="gameName" placeholder="مثلاً: شاهان کریپتو" maxlength="40">
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <label class="input-label">حداکثر بازیکن</label>
+        <input class="input" type="number" id="gameMaxPlayers" value="10" min="2" max="50">
+      </div>
+      <div class="input-group">
+        <label class="input-label">تعداد راند</label>
+        <input class="input" type="number" id="gameRounds" value="10" min="5" max="30">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="createGame()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      ساخت بازی
+    </button>
+  </div>
+</div>
+
+<!-- پایان بازی -->
+<div class="gameover-overlay" id="gameoverOverlay">
+  <div class="gameover-card">
+    <div class="gameover-trophy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="8,21 12,17 16,21"/><line x1="12" y1="17" x2="12" y2="11"/><path d="M7 4H3l1 6a5 5 0 0 0 10 0l1-6h-4"/><line x1="7" y1="4" x2="17" y2="4"/></svg>
+    </div>
+    <div class="gameover-title">بازی تموم شد!</div>
+    <div class="gameover-sub">نتایج نهایی</div>
+    <div class="winner-row" id="winnerRow"></div>
+    <div id="gameoverScores" style="margin-bottom:20px"></div>
+    <button class="btn btn-secondary" onclick="document.getElementById('gameoverOverlay').classList.remove('show'); showPage('games'); loadGames()">
+      برگشت به بازی‌ها
+    </button>
+  </div>
+</div>
+
+<script>
+const API = '';
+let tg = window.Telegram?.WebApp;
+let initData = '';
+let currentUser = null;
+let isAdmin = false;
+let currentGameId = null;
+let ws = null;
+let currentRoundId = null;
+let hasGuessed = false;
+let countdownInterval = null;
+let requiredChannel = '';
+
+async function init() {
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor('#0a0b0f');
+    tg.setBackgroundColor('#0a0b0f');
+    initData = tg.initData || '';
+  }
+  if (!initData) {
+    initData = 'user=%7B%22id%22%3A' + (Math.floor(Math.random()*1000000)+100000) +
+      '%2C%22first_name%22%3A%22TestUser%22%2C%22username%22%3A%22testuser%22%7D&hash=fakehash';
+  }
+  try {
+    const res = await apiFetch('/api/auth', { method: 'POST', body: { init_data: initData } });
+    currentUser = res.user;
+    isAdmin = res.is_admin;
+    document.getElementById('topScoreVal').textContent = currentUser.score || 0;
+    if (isAdmin) document.getElementById('nav-admin').style.display = 'flex';
+
+    if (res.join_required) {
+      requiredChannel = res.required_channel;
+      showJoinOverlay(requiredChannel);
+      return;
+    }
+
+    loadHomeStats();
+  } catch(e) { console.error('خطای احراز هویت', e); }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const page = urlParams.get('page');
+  if (page && ['games','leaderboard','profile','admin'].includes(page)) {
+    showPage(page);
+    if (page === 'games') loadGames();
+    if (page === 'leaderboard') loadLeaderboard();
+    if (page === 'profile') loadProfile();
+    if (page === 'admin') loadAdmin();
+  }
+}
+
+function showJoinOverlay(channel) {
+  const channelUsername = (channel || '').replace('@', '');
+  document.getElementById('joinSub').textContent =
+    `برای استفاده از بازی، ابتدا باید در کانال ${channel || 'ما'} عضو شوید. بعد از عضویت روی دکمه «بررسی عضویت» بزنید.`;
+  document.getElementById('joinChannelBtn').onclick = () => {
+    if (tg && tg.openTelegramLink) {
+      tg.openTelegramLink(`https://t.me/${channelUsername}`);
+    } else {
+      window.open(`https://t.me/${channelUsername}`, '_blank');
+    }
+  };
+  document.getElementById('joinOverlay').classList.add('show');
+}
+
+async function recheckMembership() {
+  try {
+    const res = await apiFetch(`/api/check-membership/${currentUser.telegram_id}`);
+    if (res.is_member) {
+      document.getElementById('joinOverlay').classList.remove('show');
+      tg?.HapticFeedback?.notificationOccurred('success');
+      loadHomeStats();
+      toast('عضویت تایید شد، خوش اومدی!');
+    } else {
+      tg?.HapticFeedback?.notificationOccurred('error');
+      toast('هنوز عضو کانال نشدی!');
+    }
+  } catch(e) {
+    toast('خطا در بررسی عضویت');
+  }
+}
+
+async function apiFetch(path, opts = {}) {
+  const r = await fetch(API + path, {
+    method: opts.method || 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    let detail = e.detail || 'خطا در ارتباط با سرور';
+    // بررسی خطای جوین اجباری
+    try {
+      const parsed = JSON.parse(detail);
+      if (parsed.code === 'JOIN_REQUIRED') {
+        requiredChannel = parsed.channel;
+        showJoinOverlay(parsed.channel);
+        throw new Error('برای ادامه باید عضو کانال شوید');
+      }
+    } catch(parseErr) {
+      if (parseErr.message === 'برای ادامه باید عضو کانال شوید') throw parseErr;
+    }
+    throw new Error(detail);
+  }
+  return r.json();
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name)?.classList.add('active');
+  document.getElementById('nav-' + name)?.classList.add('active');
+}
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+async function loadHomeStats() {
+  try {
+    const [lb, games] = await Promise.all([apiFetch('/api/leaderboard'), apiFetch('/api/games')]);
+    document.getElementById('statUsers').textContent = lb.length;
+    document.getElementById('statGames').textContent = games.filter(g => g.status === 'playing').length;
+  } catch(e) {}
+}
+
+async function loadGames() {
+  document.getElementById('gamesList').innerHTML = '<div class="loading"><div class="spinner"></div><span>در حال بارگذاری...</span></div>';
+  try {
+    const games = await apiFetch('/api/games');
+    renderGames(games);
+    clearTimeout(window._gameRefresh);
+    window._gameRefresh = setTimeout(loadGames, 10000);
+  } catch(e) {
+    document.getElementById('gamesList').innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>خطا در بارگذاری بازی‌ها</div>';
+  }
+}
+
+const STATUS_FA = { waiting: 'در انتظار', playing: 'در حال بازی', finished: 'تموم شده' };
+
+function renderGames(games) {
+  if (!games.length) {
+    document.getElementById('gamesList').innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>هیچ بازی فعالی نیست. یکی بساز!</div>';
+    return;
+  }
+  document.getElementById('gamesList').innerHTML = games.map(g => `
+    <div class="room-card" onclick="enterGame('${g.id}')">
+      <div class="room-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg></div>
+      <div class="room-info">
+        <div class="room-name">${escHtml(g.name)}</div>
+        <div class="room-meta">${g.player_count}/${g.max_players} بازیکن &middot; ${g.rounds} راند</div>
+      </div>
+      <div class="room-status status-${g.status}">${STATUS_FA[g.status] || g.status}</div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function openCreateGame() { document.getElementById('createGameModal').classList.add('open'); }
+function closeCreateGame() { document.getElementById('createGameModal').classList.remove('open'); }
+
+async function createGame() {
+  const name = document.getElementById('gameName').value.trim();
+  if (!name) { toast('نام بازی رو وارد کن'); return; }
+  const max_players = parseInt(document.getElementById('gameMaxPlayers').value);
+  const rounds = parseInt(document.getElementById('gameRounds').value);
+  try {
+    const res = await apiFetch('/api/games', { method: 'POST', body: { name, max_players, rounds, init_data: initData } });
+    closeCreateGame();
+    enterGame(res.game_id);
+  } catch(e) { toast(e.message); }
+}
+
+async function enterGame(gameId) {
+  currentGameId = gameId;
+  showPage('game');
+  hasGuessed = false;
+  currentRoundId = null;
+  try {
+    await apiFetch(`/api/games/${gameId}/join`, { method: 'POST', body: { init_data: initData } }).catch(() => {});
+    const data = await apiFetch(`/api/games/${gameId}`);
+    renderWaitingGame(data);
+    connectWS(gameId);
+  } catch(e) {
+    document.getElementById('gameContent').innerHTML = `<div class="loading" style="color:var(--down)">${e.message}</div>`;
+  }
+}
+
+function renderWaitingGame(data) {
+  const game = data.game;
+  const players = data.players || [];
+  const isHost = currentUser && game.host_id === currentUser.telegram_id;
+  document.getElementById('gameContent').innerHTML = `
+    <div class="game-header">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <button onclick="leaveGame()" style="background:none;border:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;font-family:var(--font);font-weight:600">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9,18 15,12 9,6"/></svg>
+          برگشت
+        </button>
+        <div class="tag tag-accent">${STATUS_FA[game.status] || game.status}</div>
+      </div>
+    </div>
+    <div class="waiting-room">
+      <h2>${escHtml(game.name)}</h2>
+      <p>${players.length} از ${game.max_players} بازیکن پیوستن &middot; ${game.rounds} راند</p>
+      <div class="waiting-players" id="waitingPlayers">
+        ${players.map(p => `
+          <div class="waiting-player">
+            <div class="waiting-player-avatar">${(p.first_name||p.username||'؟')[0].toUpperCase()}</div>
+            <div class="waiting-player-name">${escHtml(p.first_name || p.username)}</div>
+          </div>
+        `).join('')}
+      </div>
+      ${isHost || isAdmin ? `<button class="btn btn-primary" onclick="startGame('${game.id}')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="5,3 19,12 5,21"/></svg>
+        شروع بازی
+      </button>` : `<p style="color:var(--muted);font-size:14px">منتظر هستیم سازنده بازی رو شروع کنه...</p>`}
+    </div>
+  `;
+}
+
+function connectWS(gameId) {
+  if (ws) ws.close();
+  const wsUrl = `ws://${location.host}/ws/${gameId}`;
+  ws = new WebSocket(wsUrl);
+  ws.onmessage = (e) => handleWSMessage(JSON.parse(e.data));
+  ws.onclose = () => { if (currentGameId === gameId) setTimeout(() => connectWS(gameId), 3000); };
+}
+
+function handleWSMessage(msg) {
+  switch(msg.type) {
+    case 'player_joined': updateWaitingPlayers(); break;
+    case 'round_start': renderRound(msg); break;
+    case 'round_end': renderRoundResult(msg); break;
+    case 'game_over': showGameOver(msg); break;
+  }
+}
+
+async function updateWaitingPlayers() {
+  try {
+    const data = await apiFetch(`/api/games/${currentGameId}`);
+    const players = data.players || [];
+    const el = document.getElementById('waitingPlayers');
+    if (el) el.innerHTML = players.map(p => `
+      <div class="waiting-player">
+        <div class="waiting-player-avatar">${(p.first_name||p.username||'؟')[0].toUpperCase()}</div>
+        <div class="waiting-player-name">${escHtml(p.first_name || p.username)}</div>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+function renderRound(msg) {
+  hasGuessed = false;
+  currentRoundId = null;
+  const totalTime = msg.guess_time || 10;
+  let timeLeft = totalTime;
+
+  document.getElementById('gameContent').innerHTML = `
+    <div class="game-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div class="game-round">راند ${msg.round_num} از ${msg.total_rounds}</div>
+          <div class="game-coin">${msg.coin}/USDT</div>
+          <div class="game-price">قیمت: <span class="price-value">$${Number(msg.start_price).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:4})}</span></div>
+        </div>
+        <div class="countdown-ring">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle class="bg" cx="40" cy="40" r="34"/>
+            <circle class="progress" id="countdownCircle" cx="40" cy="40" r="34"
+              stroke-dasharray="${2*Math.PI*34}" stroke-dashoffset="0"/>
+          </svg>
+          <div class="countdown-num" id="countdownNum">${timeLeft}</div>
+        </div>
+      </div>
+    </div>
+    <div class="result-banner" id="resultBanner"></div>
+    <div class="guess-btns" id="guessBtns">
+      <button class="btn-up" id="btnUp" onclick="submitGuess('up')">
+        <svg class="guess-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18,15 12,9 6,15"/></svg>
+        بالا
+        <span style="font-size:12px;font-weight:500;opacity:0.7">قیمت بالا میره</span>
+      </button>
+      <button class="btn-down" id="btnDown" onclick="submitGuess('down')">
+        <svg class="guess-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6,9 12,15 18,9"/></svg>
+        پایین
+        <span style="font-size:12px;font-weight:500;opacity:0.7">قیمت پایین میاد</span>
+      </button>
+    </div>
+    <div class="guessed-label" id="guessedLabel" style="display:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" style="vertical-align:middle;margin-left:6px"><polyline points="20,6 9,17 4,12"/></svg>
+      حدس ثبت شد — منتظر نتیجه باش
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div class="card-header">
+        <div class="card-title">امتیازات زنده</div>
+      </div>
+      <div id="liveScores"><div style="color:var(--muted);font-size:13px">در حال بارگذاری...</div></div>
+    </div>
+  `;
+
+  loadLiveScores();
+  fetchCurrentRoundId();
+
+  const circle = document.getElementById('countdownCircle');
+  const numEl = document.getElementById('countdownNum');
+  const circumference = 2 * Math.PI * 34;
+  if (countdownInterval) clearInterval(countdownInterval);
+  countdownInterval = setInterval(() => {
+    timeLeft--;
+    if (numEl) numEl.textContent = timeLeft;
+    if (circle) circle.style.strokeDashoffset = circumference * (1 - timeLeft / totalTime);
+    if (timeLeft <= 0) {
+      clearInterval(countdownInterval);
+      const btns = document.getElementById('guessBtns');
+      if (btns) { btns.style.opacity = '0.4'; btns.style.pointerEvents = 'none'; }
+    }
+  }, 1000);
+}
+
+async function fetchCurrentRoundId() {
+  try {
+    const data = await apiFetch(`/api/games/${currentGameId}`);
+    if (data.current_round) currentRoundId = data.current_round.id;
+  } catch(e) {}
+}
+
+async function loadLiveScores() {
+  try {
+    const data = await apiFetch(`/api/games/${currentGameId}`);
+    const players = data.players || [];
+    const el = document.getElementById('liveScores');
+    if (!el) return;
+    el.innerHTML = players.sort((a,b) => b.score - a.score).map((p, i) => `
+      <div class="player-row">
+        <div class="player-rank ${i<3?'rank-'+(i+1):''}">${i+1}</div>
+        <div class="player-avatar">${(p.first_name||p.username||'؟')[0].toUpperCase()}</div>
+        <div class="player-name">${escHtml(p.first_name||p.username||'بازیکن')}</div>
+        <div class="player-score">${p.score} امتیاز</div>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+async function submitGuess(direction) {
+  if (hasGuessed || !currentRoundId) {
+    if (!currentRoundId) { toast('راند هنوز آماده نشده، دوباره امتحان کن'); return; }
+    return;
+  }
+  hasGuessed = true;
+  const btn = document.getElementById(direction === 'up' ? 'btnUp' : 'btnDown');
+  if (btn) btn.classList.add('selected');
+  const guessBtns = document.getElementById('guessBtns');
+  const guessedLabel = document.getElementById('guessedLabel');
+  if (guessBtns) guessBtns.style.display = 'none';
+  if (guessedLabel) guessedLabel.style.display = 'block';
+  try {
+    await apiFetch(`/api/games/${currentGameId}/guess/${currentRoundId}`, { method: 'POST', body: { guess: direction, init_data: initData } });
+    tg?.HapticFeedback?.impactOccurred('medium');
+  } catch(e) {
+    toast(e.message);
+    hasGuessed = false;
+    if (guessBtns) guessBtns.style.display = 'grid';
+    if (guessedLabel) guessedLabel.style.display = 'none';
+  }
+}
+
+function renderRoundResult(msg) {
+  if (countdownInterval) clearInterval(countdownInterval);
+  const countdownNum = document.getElementById('countdownNum');
+  if (countdownNum) countdownNum.textContent = '0';
+
+  const priceDiff = msg.end_price - msg.start_price;
+  const pctChange = ((priceDiff / msg.start_price) * 100).toFixed(2);
+  const isUp = msg.direction === 'up';
+  const changeText = (isUp ? '+' : '') + pctChange + '%';
+
+  const priceEl = document.querySelector('.price-value');
+  if (priceEl) priceEl.textContent = '$' + Number(msg.end_price).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:4});
+
+  const banner = document.getElementById('resultBanner');
+  const myId = currentUser?.telegram_id;
+  const iCorrect = msg.correct_guessers?.includes(myId);
+
+  if (banner) {
+    banner.className = 'result-banner ' + (iCorrect ? 'correct' : 'wrong');
+    banner.innerHTML = `
+      <div class="result-title">${iCorrect ? 'درسته! +۱۰ امتیاز' : 'اشتباه!'}</div>
+      <div class="result-sub">قیمت <strong>${msg.direction === 'up' ? 'بالا رفت' : 'پایین اومد'}</strong> &nbsp;<span class="price-change ${isUp ? 'up' : 'down'}">${changeText}</span></div>
+    `;
+    tg?.HapticFeedback?.notificationOccurred(iCorrect ? 'success' : 'error');
+  }
+
+  const scoresEl = document.getElementById('liveScores');
+  if (scoresEl && msg.scores) {
+    scoresEl.innerHTML = msg.scores.map((p, i) => `
+      <div class="player-row">
+        <div class="player-rank ${i<3?'rank-'+(i+1):''}">${i+1}</div>
+        <div class="player-avatar">${(p.first_name||p.username||'؟')[0].toUpperCase()}</div>
+        <div class="player-name">${escHtml(p.first_name||p.username||'بازیکن')}</div>
+        <div class="player-score">${p.score} امتیاز</div>
+      </div>
+    `).join('');
+  }
+
+  if (myId && msg.scores) {
+    const me = msg.scores.find(p => p.telegram_id === myId);
+    if (me) document.getElementById('topScoreVal').textContent = me.score;
+  }
+
+  const guessBtns = document.getElementById('guessBtns');
+  const guessedLabel = document.getElementById('guessedLabel');
+  if (guessBtns) { guessBtns.style.display = 'grid'; guessBtns.style.opacity = '0.4'; guessBtns.style.pointerEvents = 'none'; }
+  if (guessedLabel) guessedLabel.style.display = 'none';
+}
+
+function showGameOver(msg) {
+  if (countdownInterval) clearInterval(countdownInterval);
+  const winner = msg.winner || msg.final_scores?.[0];
+  const scores = msg.final_scores || [];
+
+  if (winner) {
+    document.getElementById('winnerRow').innerHTML = `
+      <div class="winner-avatar">${(winner.first_name||winner.username||'؟')[0].toUpperCase()}</div>
+      <div>
+        <div class="winner-name">${escHtml(winner.first_name || winner.username)}</div>
+        <div class="winner-score">${winner.score} امتیاز — برنده!</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('gameoverScores').innerHTML = scores.slice(0,5).map((p, i) => `
+    <div class="player-row" style="padding:8px 0">
+      <div class="player-rank ${i<3?'rank-'+(i+1):''}">${i+1}</div>
+      <div class="player-avatar" style="width:32px;height:32px;font-size:12px">${(p.first_name||p.username||'؟')[0].toUpperCase()}</div>
+      <div class="player-name" style="font-size:13px">${escHtml(p.first_name||p.username||'بازیکن')}</div>
+      <div class="player-score">${p.score} امتیاز</div>
+    </div>
+  `).join('');
+
+  document.getElementById('gameoverOverlay').classList.add('show');
+  tg?.HapticFeedback?.notificationOccurred('success');
+}
+
+async function startGame(gameId) {
+  try {
+    await apiFetch(`/api/games/${gameId}/start`, { method: 'POST', body: { init_data: initData } });
+  } catch(e) { toast(e.message); }
+}
+
+function leaveGame() {
+  if (ws) { ws.close(); ws = null; }
+  currentGameId = null;
+  if (countdownInterval) clearInterval(countdownInterval);
+  showPage('games');
+  loadGames();
+}
+
+async function loadLeaderboard() {
+  document.getElementById('leaderboardList').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  try {
+    const data = await apiFetch('/api/leaderboard');
+    renderLeaderboard(data);
+  } catch(e) {}
+}
+
+function renderLeaderboard(data) {
+  if (!data.length) {
+    document.getElementById('leaderboardList').innerHTML = '<div class="empty-state">هنوز بازیکنی نیست. اولین نفر باش!</div>';
+    return;
+  }
+  document.getElementById('leaderboardList').innerHTML = data.map((p, i) => {
+    const accuracy = p.total_correct + p.total_wrong > 0
+      ? Math.round(p.total_correct / (p.total_correct + p.total_wrong) * 100) : 0;
+    return `
+      <div class="player-row" style="padding:12px 20px">
+        <div class="player-rank ${i<3?'rank-'+(i+1):''}">${i+1}</div>
+        <div class="player-avatar">${(p.first_name||p.username||'؟')[0].toUpperCase()}</div>
+        <div class="player-name">
+          <div>${escHtml(p.first_name || p.username || 'ناشناس')}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">دقت: ${accuracy}٪</div>
+        </div>
+        <div class="player-score">${p.score}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadProfile() {
+  if (!currentUser) return;
+  document.getElementById('profileContent').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  try {
+    const data = await apiFetch(`/api/profile/${currentUser.telegram_id}`);
+    renderProfile(data);
+  } catch(e) {
+    document.getElementById('profileContent').innerHTML = `<div class="empty-state">${e.message}</div>`;
+  }
+}
+
+function renderProfile(data) {
+  const u = data.user;
+  const name = u.first_name || u.username || 'بازیکن';
+  const accuracy = u.total_correct + u.total_wrong > 0
+    ? Math.round(u.total_correct / (u.total_correct + u.total_wrong) * 100) : 0;
+
+  document.getElementById('profileContent').innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-avatar-large">${name[0].toUpperCase()}</div>
+      <div class="profile-name">${escHtml(name)}</div>
+      ${u.username ? `<div class="profile-username">@${escHtml(u.username)}</div>` : ''}
+      <div class="profile-id-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M8 12h8M12 8v8"/></svg>
+        شناسه: ${u.telegram_id}
+        &nbsp;&middot;&nbsp;
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        رتبه #${data.rank}
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-cell">
+        <div class="stat-cell-value">${u.score}</div>
+        <div class="stat-cell-label">کل امتیاز</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-value">${u.total_correct}</div>
+        <div class="stat-cell-label">درست</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-value">${accuracy}٪</div>
+        <div class="stat-cell-label">دقت</div>
+      </div>
+    </div>
+    ${data.recent_games.length > 0 ? `
+    <div class="section-title" style="margin-top:20px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      بازی‌های اخیر
+    </div>
+    <div>
+      ${data.recent_games.map(g => `
+        <div class="user-row">
+          <div class="user-row-info">
+            <div class="user-row-name">${escHtml(g.name)}</div>
+            <div class="user-row-id">${STATUS_FA[g.status] || g.status}</div>
+          </div>
+          <div class="user-row-score">${g.score} امتیاز</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+  `;
+}
+
+async function loadAdmin() {
+  if (!isAdmin) {
+    document.getElementById('page-admin').innerHTML = '<div class="loading" style="color:var(--down)">دسترسی ممنوع</div>';
+    return;
+  }
+  try {
+    const [stats, users] = await Promise.all([
+      apiFetch(`/api/admin/stats?telegram_id=${currentUser.telegram_id}`),
+      apiFetch(`/api/admin/users?telegram_id=${currentUser.telegram_id}`)
+    ]);
+    document.getElementById('adminStats').innerHTML = `
+      <div class="admin-stat">
+        <div class="admin-stat-label">کل بازیکنان</div>
+        <div class="admin-stat-value">${stats.total_users}</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">کل بازی‌ها</div>
+        <div class="admin-stat-value">${stats.total_games}</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">فعال الان</div>
+        <div class="admin-stat-value">${stats.active_games}</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">کل حدس‌ها</div>
+        <div class="admin-stat-value">${stats.total_guesses}</div>
+      </div>
+    `;
+
+    document.getElementById('channelInput').value = stats.required_channel || '';
+
+    document.getElementById('adminUsersList').innerHTML = users.map(u => `
+      <div class="user-row">
+        <div class="user-row-avatar">${(u.first_name||u.username||'؟')[0].toUpperCase()}</div>
+        <div class="user-row-info">
+          <div class="user-row-name">${escHtml(u.first_name||u.username||'بازیکن')}</div>
+          <div class="user-row-id">شناسه: ${u.telegram_id}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="user-row-score">${u.score}</div>
+          <button class="btn btn-ghost btn-sm" onclick="adjustScore(${u.telegram_id}, 50)" title="افزودن ۵۰ امتیاز">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { toast(e.message); }
+}
+
+async function saveChannel() {
+  const channel = document.getElementById('channelInput').value.trim();
+  try {
+    await apiFetch('/api/admin/channel', {
+      method: 'POST',
+      body: { channel, admin_id: currentUser.telegram_id }
+    });
+    toast(channel ? `کانال تنظیم شد: ${channel}` : 'جوین اجباری غیرفعال شد');
+  } catch(e) { toast(e.message); }
+}
+
+async function adjustScore(telegramId, amount) {
+  try {
+    await apiFetch(`/api/admin/users/${telegramId}/adjust-score?amount=${amount}&admin_id=${currentUser.telegram_id}`, { method: 'POST' });
+    toast(`+${amount} امتیاز اضافه شد`);
+    loadAdmin();
+  } catch(e) { toast(e.message); }
+}
+
+init();
+</script>
+</body>
+</html>
