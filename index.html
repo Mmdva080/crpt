@@ -684,7 +684,7 @@
 </div>
 
 <script>
-const API = '';
+const API = 'https://informalel.com';
 let tg = window.Telegram?.WebApp;
 let initData = '';
 let currentUser = null;
@@ -914,7 +914,7 @@ function renderWaitingGame(data) {
 
 function connectWS(gameId) {
   if (ws) ws.close();
-  const wsUrl = `ws://${location.host}/ws/${gameId}`;
+  const wsUrl = `${API.replace('http', 'ws')}/ws/${gameId}`;
   ws = new WebSocket(wsUrl);
   ws.onmessage = (e) => handleWSMessage(JSON.parse(e.data));
   ws.onclose = () => { if (currentGameId === gameId) setTimeout(() => connectWS(gameId), 3000); };
